@@ -27,6 +27,8 @@ final class TipStore {
     var lastTip: Product?
     /// ID of an in-flight purchase, for per-button progress.
     var purchasingID: String?
+    /// Message for a purchase that failed, so the UI can surface it.
+    var lastError: String?
 
     /// Background listener for transactions that arrive outside the direct
     /// purchase call (Ask to Buy approvals, interrupted/renewed purchases, or
@@ -91,7 +93,8 @@ final class TipStore {
                 break
             }
         } catch {
-            // Surface nothing intrusive; the user can simply try again.
+            if case StoreKitError.userCancelled = error { return }
+            lastError = error.localizedDescription
         }
     }
 }

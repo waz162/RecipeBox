@@ -9,6 +9,8 @@ struct AddRecipeView: View {
     /// Optional hook so the caller can open an already-saved recipe when the
     /// user picks "Open existing" on a duplicate.
     var onOpenExisting: ((Recipe) -> Void)? = nil
+    /// Prefills the URL field (e.g. from the share extension or a deep link).
+    var initialURL: String? = nil
 
     enum Mode: String, CaseIterable, Identifiable {
         case link = "Link"
@@ -94,7 +96,7 @@ struct AddRecipeView: View {
                 )
             }
             .overlay {
-                if isImporting { importingOverlay }
+                if isImporting { LoadingOverlay(label: progressLabel) }
             }
             .confirmationDialog(
                 "Already in your Recippy",
@@ -117,6 +119,20 @@ struct AddRecipeView: View {
             }
         }
         .interactiveDismissDisabled(isImporting)
+        .onAppear(perform: applyInitialURL)
+    }
+
+    /// Prefill the form from a shared/deep-linked URL, switching to the video
+    /// tab when the link is a video platform.
+    private func applyInitialURL() {
+        guard let initialURL = initialURL?.nilIfBlank, urlText.isEmpty else { return }
+        urlText = initialURL
+        if let url = SourceDetector.normalizedURL(from: initialURL) {
+            switch SourceDetector.detectType(for: url) {
+            case .youtube, .tiktok, .instagram: mode = .video
+            case .web, .manual: mode = .link
+            }
+        }
     }
 
     // MARK: - Input
@@ -139,7 +155,7 @@ struct AddRecipeView: View {
             }
         case .video:
             Section {
-                TextField("YouTube or TikTok link", text: $urlText)
+                TextField("YouTube, TikTok, or Instagram link", text: $urlText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
@@ -200,22 +216,6 @@ struct AddRecipeView: View {
         case .link, .video: return !urlText.trimmingCharacters(in: .whitespaces).isEmpty
         case .paste: return !pasteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .scratch: return true
-        }
-    }
-
-    private var importingOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.25).ignoresSafeArea()
-            VStack(spacing: 14) {
-                ProgressView()
-                    .controlSize(.large)
-                Text(progressLabel)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(28)
-            .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
         }
     }
 
@@ -314,21 +314,18 @@ struct AddRecipeView: View {
     // MARK: - Duplicate detection
 
     private func existingRecipe(forURL raw: String) -> Recipe? {
-        guard let target = Self.canonicalURL(raw) else { return nil }
-        let all = (try? modelContext.fetch(FetchDescriptor<Recipe>())) ?? []
-        return all.first { Self.canonicalURL($0.sourceURLString) == target }
-    }
-
-    /// Normalize a URL for comparison: scheme-agnostic, drop "www." and any
-    /// trailing slash, lowercase host.
-    private static func canonicalURL(_ raw: String?) -> String? {
-        guard let raw, let url = SourceDetector.normalizedURL(from: raw) else { return nil }
+        guard let url = SourceDetector.normalizedURL(from: raw),
+              let target = SourceDetector.canonicalString(from: raw) else { return nil }
+        // Prefilter in the store: every canonical match must at least contain
+        // the (www-less) host, so we never load the whole library.
         var host = (url.host ?? "").lowercased()
         if host.hasPrefix("www.") { host.removeFirst(4) }
-        var path = url.path
-        if path.hasSuffix("/") { path.removeLast() }
-        let query = url.query.map { "?\($0)" } ?? ""
-        return host + path + query
+        guard !host.isEmpty else { return nil }
+        let predicate = #Predicate<Recipe> { recipe in
+            recipe.sourceURLString?.localizedStandardContains(host) == true
+        }
+        let candidates = (try? modelContext.fetch(FetchDescriptor(predicate: predicate))) ?? []
+        return candidates.first { SourceDetector.canonicalString(from: $0.sourceURLString) == target }
     }
 }
 

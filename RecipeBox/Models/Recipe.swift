@@ -7,6 +7,7 @@ enum RecipeSourceType: String, CaseIterable, Codable, Sendable {
     case web
     case youtube
     case tiktok
+    case instagram
     case manual
 
     var displayName: String {
@@ -14,6 +15,7 @@ enum RecipeSourceType: String, CaseIterable, Codable, Sendable {
         case .web: return "Web"
         case .youtube: return "YouTube"
         case .tiktok: return "TikTok"
+        case .instagram: return "Instagram"
         case .manual: return "Manual"
         }
     }
@@ -23,6 +25,7 @@ enum RecipeSourceType: String, CaseIterable, Codable, Sendable {
         case .web: return "safari"
         case .youtube: return "play.rectangle"
         case .tiktok: return "music.note"
+        case .instagram: return "camera"
         case .manual: return "square.and.pencil"
         }
     }
@@ -32,6 +35,7 @@ enum RecipeSourceType: String, CaseIterable, Codable, Sendable {
         case .web: return "🌐"
         case .youtube: return "📺"
         case .tiktok: return "🎵"
+        case .instagram: return "📸"
         case .manual: return "✍️"
         }
     }
@@ -104,6 +108,10 @@ final class Recipe {
     var tags: [String] = []
     var cuisine: String?
     var difficultyRaw: String?
+    /// Ingredient scale last chosen on the detail screen (1 = as written).
+    var cookScale: Double = 1.0
+    /// Cook Mode step the user last left off on; reset when they finish.
+    var cookStepIndex: Int = 0
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 

@@ -28,6 +28,7 @@ struct RecipeImporter {
     private let web = WebExtractor()
     private let youtube = YouTubeExtractor()
     private let tiktok = TikTokExtractor()
+    private let instagram = InstagramExtractor()
     private let parser = RecipeParser()
     private let ai = RecipeAI()
 
@@ -41,6 +42,7 @@ struct RecipeImporter {
         switch type {
         case .youtube: content = try await youtube.extract(from: url)
         case .tiktok: content = try await tiktok.extract(from: url)
+        case .instagram: content = try await instagram.extract(from: url)
         case .web, .manual: content = try await web.extract(from: url)
         }
 
@@ -79,7 +81,7 @@ struct RecipeImporter {
                 return Outcome(draft: await tagged(enriched(draft, with: content)), note: nil)
             } catch {
                 let reason: String
-                if case RecipeParser.ParserError.generationFailed(let detail) = error {
+                if case AIGeneration.AIError.generationFailed(let detail) = error {
                     reason = detail
                 } else {
                     reason = error.localizedDescription

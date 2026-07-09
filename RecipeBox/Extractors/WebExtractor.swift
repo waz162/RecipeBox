@@ -51,7 +51,7 @@ struct WebExtractor {
 
     // MARK: - JSON-LD
 
-    private func jsonLDRecipeDraft(in html: String, sourceURLString: String) -> RecipeDraft? {
+    func jsonLDRecipeDraft(in html: String, sourceURLString: String) -> RecipeDraft? {
         for block in HTMLUtilities.jsonLDBlocks(in: html) {
             guard let data = block.data(using: .utf8),
                   let json = try? JSONSerialization.jsonObject(with: data) else { continue }

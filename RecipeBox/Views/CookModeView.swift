@@ -5,14 +5,22 @@ import UIKit
 /// per-step photo and timer, an ingredients sheet, and keep-the-screen-awake.
 struct CookModeView: View {
     let recipe: Recipe
-    /// The scale chosen on the detail screen, so ingredients match.
-    var scale: Double = 1.0
 
     @Environment(\.dismiss) private var dismiss
-    @State private var index = 0
+    @State private var index: Int
     @State private var showingIngredients = false
 
     private var steps: [RecipeStep] { recipe.sortedSteps }
+    /// The scale chosen on the detail screen, so ingredients match.
+    private var scale: Double { recipe.cookScale }
+
+    init(recipe: Recipe) {
+        self.recipe = recipe
+        // Resume where the user left off, defensively clamped in case steps
+        // were edited since.
+        let stepCount = recipe.sortedSteps.count
+        _index = State(initialValue: min(max(0, recipe.cookStepIndex), max(0, stepCount - 1)))
+    }
 
     var body: some View {
         NavigationStack {
@@ -60,6 +68,9 @@ struct CookModeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .sensoryFeedback(.selection, trigger: index)
+            .onChange(of: index) { _, newValue in
+                recipe.cookStepIndex = newValue
+            }
 
             navigationControls
         }
@@ -109,6 +120,7 @@ struct CookModeView: View {
 
             if index == steps.count - 1 {
                 Button {
+                    recipe.cookStepIndex = 0
                     dismiss()
                 } label: {
                     Label("All Done! 🎉", systemImage: "checkmark")

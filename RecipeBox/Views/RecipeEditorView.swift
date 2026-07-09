@@ -20,7 +20,7 @@ struct RecipeEditorView: View {
     let onSave: (RecipeDraft) -> Void
     let onCancel: () -> Void
 
-    private enum Field: Hashable {
+    fileprivate enum Field: Hashable {
         case title, summary, ingredient(UUID), step(UUID)
     }
 
@@ -329,7 +329,7 @@ struct RecipeEditorView: View {
     private var ingredientsSection: some View {
         Section {
             ForEach($draft.ingredients) { $ingredient in
-                IngredientEditorRow(ingredient: $ingredient)
+                IngredientEditorRow(ingredient: $ingredient, focus: $focusedField)
             }
             .onDelete { draft.ingredients.remove(atOffsets: $0) }
             .onMove { draft.ingredients.move(fromOffsets: $0, toOffset: $1) }
@@ -357,7 +357,7 @@ struct RecipeEditorView: View {
     private var stepsSection: some View {
         Section {
             ForEach(Array($draft.steps.enumerated()), id: \.element.id) { index, $step in
-                StepEditorRow(step: $step, number: index + 1)
+                StepEditorRow(step: $step, number: index + 1, focus: $focusedField)
             }
             .onDelete { draft.steps.remove(atOffsets: $0) }
             .onMove { draft.steps.move(fromOffsets: $0, toOffset: $1) }
@@ -403,6 +403,7 @@ struct RecipeEditorView: View {
 private struct StepEditorRow: View {
     @Binding var step: StepDraft
     let number: Int
+    var focus: FocusState<RecipeEditorView.Field?>.Binding
     @State private var photoItem: PhotosPickerItem?
     @State private var isLoading = false
 
@@ -416,6 +417,7 @@ private struct StepEditorRow: View {
                     .padding(.top, 8)
                 TextField("Step instructions", text: $step.text, axis: .vertical)
                     .lineLimit(1...10)
+                    .focused(focus, equals: .step(step.id))
             }
             HStack(spacing: 12) {
                 if let data = step.imageData, let uiImage = UIImage(data: data) {
@@ -441,6 +443,16 @@ private struct StepEditorRow: View {
                         .font(.caption)
                 }
                 if isLoading { ProgressView() }
+                Spacer(minLength: 0)
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                        .foregroundStyle(.secondary)
+                    TextField("min", text: durationBinding)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 44)
+                }
+                .font(.caption)
             }
             .padding(.leading, 32)
         }
@@ -458,10 +470,26 @@ private struct StepEditorRow: View {
             }
         }
     }
+
+    /// Bridges the optional minutes to a numeric text field; non-positive or
+    /// non-numeric input clears the timer.
+    private var durationBinding: Binding<String> {
+        Binding(
+            get: { step.durationMinutes.map(String.init) ?? "" },
+            set: { text in
+                if let minutes = Int(text.trimmingCharacters(in: .whitespaces)), minutes > 0 {
+                    step.durationMinutes = minutes
+                } else {
+                    step.durationMinutes = nil
+                }
+            }
+        )
+    }
 }
 
 private struct IngredientEditorRow: View {
     @Binding var ingredient: IngredientDraft
+    var focus: FocusState<RecipeEditorView.Field?>.Binding
 
     var body: some View {
         VStack(spacing: 4) {
@@ -471,6 +499,7 @@ private struct IngredientEditorRow: View {
                 TextField("Unit", text: Binding($ingredient.unit, default: ""))
                     .frame(width: 60)
                 TextField("Ingredient", text: $ingredient.name)
+                    .focused(focus, equals: .ingredient(ingredient.id))
             }
             TextField("Note (optional)", text: Binding($ingredient.note, default: ""))
                 .font(.caption)

@@ -8,6 +8,9 @@ final class Ingredient {
     var unit: String?
     var note: String?
     var sortIndex: Int = 0
+    /// Ticked off on the detail-view checklist. Persisted so a shopping trip
+    /// or cooking session survives leaving the screen.
+    var isChecked: Bool = false
 
     var recipe: Recipe?
 
@@ -16,13 +19,15 @@ final class Ingredient {
         quantity: String? = nil,
         unit: String? = nil,
         note: String? = nil,
-        sortIndex: Int = 0
+        sortIndex: Int = 0,
+        isChecked: Bool = false
     ) {
         self.name = name
         self.quantity = quantity
         self.unit = unit
         self.note = note
         self.sortIndex = sortIndex
+        self.isChecked = isChecked
     }
 
     /// Human-readable single-line representation, e.g. "2 cups flour (sifted)".

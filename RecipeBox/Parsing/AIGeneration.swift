@@ -13,6 +13,25 @@ import FoundationModels
 ///    fast with a specific, actionable message.
 enum AIGeneration {
 
+    /// User-facing error shared by every on-device AI feature (import parsing,
+    /// transforms, and tagging).
+    enum AIError: LocalizedError {
+        case modelUnavailable(reason: String)
+        case emptyInput
+        case generationFailed(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .modelUnavailable(let reason):
+                return "On-device AI isn't available right now: \(reason)."
+            case .emptyInput:
+                return "There wasn't any text to parse."
+            case .generationFailed(let detail):
+                return detail
+            }
+        }
+    }
+
     /// General model for parsing and transforming recipe text. Web pages and
     /// video transcripts are user-provided content to transform, which is
     /// exactly what the permissive guardrail mode exists for; it avoids

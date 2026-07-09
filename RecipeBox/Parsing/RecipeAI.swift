@@ -7,20 +7,6 @@ import FoundationModels
 /// `RecipeParser` and the shared availability checks.
 struct RecipeAI {
 
-    enum AIError: LocalizedError {
-        case modelUnavailable(reason: String)
-        case generationFailed(String)
-
-        var errorDescription: String? {
-            switch self {
-            case .modelUnavailable(let reason):
-                return "🤖 On-device AI isn't available right now.\n\n\(reason)"
-            case .generationFailed(let detail):
-                return "🤖 \(detail)"
-            }
-        }
-    }
-
     /// Preset transformations surfaced in the UI.
     enum Transform: String, CaseIterable, Identifiable {
         case vegetarian = "Make it vegetarian"
@@ -75,7 +61,7 @@ struct RecipeAI {
                 shorterPrompt: shorterPrompt
             )
         } catch let failure as AIGeneration.Failure {
-            throw AIError.generationFailed(failure.friendlyMessage)
+            throw AIGeneration.AIError.generationFailed(failure.friendlyMessage)
         }
     }
 
@@ -96,7 +82,7 @@ struct RecipeAI {
 
     func transform(recipe: Recipe, instruction: String) async throws -> RecipeDraft {
         guard Self.isAvailable else {
-            throw AIError.modelUnavailable(reason: Self.unavailableReason)
+            throw AIGeneration.AIError.modelUnavailable(reason: Self.unavailableReason)
         }
         func prompt(stepCharacterLimit: Int?) -> String {
             """
@@ -134,7 +120,7 @@ struct RecipeAI {
 
     func generateMetadata(for recipe: Recipe) async throws -> RecipeMetadata {
         guard Self.isAvailable else {
-            throw AIError.modelUnavailable(reason: Self.unavailableReason)
+            throw AIGeneration.AIError.modelUnavailable(reason: Self.unavailableReason)
         }
         return try await generate(
             instructions: Self.metadataInstructions,
@@ -147,7 +133,7 @@ struct RecipeAI {
     /// Convenience for the import flow, which has a draft rather than a `Recipe`.
     func generateMetadata(forDraft draft: RecipeDraft) async throws -> RecipeMetadata {
         guard Self.isAvailable else {
-            throw AIError.modelUnavailable(reason: Self.unavailableReason)
+            throw AIGeneration.AIError.modelUnavailable(reason: Self.unavailableReason)
         }
         return try await generate(
             instructions: Self.metadataInstructions,

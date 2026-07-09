@@ -6,11 +6,10 @@ struct RecipeDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var recipe: Recipe
 
-    @State private var checkedIngredients: Set<PersistentIdentifier> = []
     @State private var isEditing = false
     @State private var isCooking = false
-    @State private var scale: Double = 1.0
     @State private var galleryIndex = 0
+    @State private var addedToShoppingList = false
 
     @State private var aiBusy = false
     @State private var aiBusyLabel = ""
@@ -60,6 +59,15 @@ struct RecipeDetailView: View {
                 aiMenu
             }
             ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(
+                    item: exportText,
+                    subject: Text(recipe.title.isEmpty ? "Recipe" : recipe.title),
+                    preview: SharePreview(recipe.title.isEmpty ? "Recipe" : recipe.title)
+                ) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit") { isEditing = true }
             }
         }
@@ -78,7 +86,7 @@ struct RecipeDetailView: View {
             }
         }
         .fullScreenCover(isPresented: $isCooking) {
-            CookModeView(recipe: recipe, scale: scale)
+            CookModeView(recipe: recipe)
         }
         .sheet(item: $transformDraft) { draft in
             NavigationStack {
@@ -92,7 +100,7 @@ struct RecipeDetailView: View {
                 )
             }
         }
-        .overlay { if aiBusy { aiBusyOverlay } }
+        .overlay { if aiBusy { LoadingOverlay(label: aiBusyLabel) } }
         .alert("Hmm… 🤖", isPresented: Binding(get: { aiError != nil }, set: { if !$0 { aiError = nil } })) {
             if let retry = aiRetryAction {
                 Button("Try Again 🔁") { aiError = nil; retry() }
@@ -234,21 +242,6 @@ struct RecipeDetailView: View {
         }
     }
 
-    private var aiBusyOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.25).ignoresSafeArea()
-            VStack(spacing: 14) {
-                ProgressView().controlSize(.large)
-                Text(aiBusyLabel)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(28)
-            .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-        }
-    }
-
     @ViewBuilder
     private var notesSection: some View {
         if !recipe.notes.isEmpty {
@@ -265,7 +258,7 @@ struct RecipeDetailView: View {
         HStack(spacing: 12) {
             if let servings = recipe.servings {
                 metaPill(
-                    value: QuantityMath.formatServings(Double(servings) * scale),
+                    value: QuantityMath.formatServings(Double(servings) * recipe.cookScale),
                     label: "servings",
                     icon: "person.2"
                 )
@@ -301,43 +294,81 @@ struct RecipeDetailView: View {
                     Text("Ingredients 🧺")
                         .font(.title2.bold())
                     Spacer()
+                    if recipe.cookScale != 1 || ingredients.contains(where: \.isChecked) {
+                        Button("Reset") { resetCookingState(ingredients) }
+                            .font(.subheadline.weight(.medium))
+                    }
                     scaleMenu
                 }
-                if scale != 1 {
-                    Text("⚖️ Scaled to \(scaleLabel(scale)) the original recipe.")
+                if recipe.cookScale != 1 {
+                    Text("⚖️ Scaled to \(scaleLabel(recipe.cookScale)) the original recipe.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(ingredients) { ingredient in
-                    let isChecked = checkedIngredients.contains(ingredient.persistentModelID)
                     Button {
                         toggleCheck(ingredient)
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(isChecked ? Color.accentColor : .secondary)
+                            Image(systemName: ingredient.isChecked ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(ingredient.isChecked ? Color.accentColor : .secondary)
                                 .contentTransition(.symbolEffect(.replace))
-                            Text(ingredient.displayText(scaledBy: scale))
-                                .strikethrough(isChecked)
-                                .foregroundStyle(isChecked ? .secondary : .primary)
+                            Text(ingredient.displayText(scaledBy: recipe.cookScale))
+                                .strikethrough(ingredient.isChecked)
+                                .foregroundStyle(ingredient.isChecked ? .secondary : .primary)
                             Spacer()
                         }
                     }
                     .buttonStyle(.plain)
                 }
+
+                Button {
+                    addIngredientsToShoppingList(ingredients)
+                } label: {
+                    Label(
+                        addedToShoppingList ? "Added to Shopping List ✅" : "Add to Shopping List 🛒",
+                        systemImage: "cart.badge.plus"
+                    )
+                    .font(.subheadline.weight(.medium))
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .disabled(addedToShoppingList)
+                .padding(.top, 4)
             }
         }
     }
 
+    /// Copies the ingredients (at the current scale) onto the shopping list.
+    private func addIngredientsToShoppingList(_ ingredients: [Ingredient]) {
+        let nextIndex = ((try? modelContext.fetch(FetchDescriptor<ShoppingItem>()))?
+            .map(\.sortIndex).max() ?? -1) + 1
+        let title = recipe.title.isEmpty ? "Untitled Recipe" : recipe.title
+        for (offset, ingredient) in ingredients.enumerated() {
+            let quantity = recipe.cookScale == 1
+                ? ingredient.quantity
+                : QuantityMath.scaled(ingredient.quantity, by: recipe.cookScale)
+            modelContext.insert(ShoppingItem(
+                name: ingredient.name,
+                quantity: quantity,
+                unit: ingredient.unit,
+                note: ingredient.note,
+                recipeTitle: title,
+                sortIndex: nextIndex + offset
+            ))
+        }
+        withAnimation(.snappy) { addedToShoppingList = true }
+    }
+
     private var scaleMenu: some View {
         Menu {
-            Picker("Scale", selection: $scale) {
+            Picker("Scale", selection: $recipe.cookScale) {
                 ForEach(Self.scaleOptions, id: \.self) { option in
                     Text(scaleLabel(option)).tag(option)
                 }
             }
         } label: {
-            Label(scaleLabel(scale), systemImage: "slider.horizontal.3")
+            Label(scaleLabel(recipe.cookScale), systemImage: "slider.horizontal.3")
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -405,14 +436,65 @@ struct RecipeDetailView: View {
     }
 
     private func toggleCheck(_ ingredient: Ingredient) {
-        let id = ingredient.persistentModelID
         withAnimation(.snappy) {
-            if checkedIngredients.contains(id) {
-                checkedIngredients.remove(id)
-            } else {
-                checkedIngredients.insert(id)
+            ingredient.isChecked.toggle()
+        }
+    }
+
+    private func resetCookingState(_ ingredients: [Ingredient]) {
+        withAnimation(.snappy) {
+            recipe.cookScale = 1
+            for ingredient in ingredients {
+                ingredient.isChecked = false
             }
         }
+    }
+
+    // MARK: - Export
+
+    /// Plain-text rendering of the recipe (at the current scale) for the
+    /// system share sheet.
+    private var exportText: String {
+        var lines: [String] = []
+        lines.append("🍳 \(recipe.title.isEmpty ? "Untitled Recipe" : recipe.title)")
+        if !recipe.summary.isEmpty {
+            lines.append("")
+            lines.append(recipe.summary)
+        }
+
+        let scale = recipe.cookScale
+        var meta: [String] = []
+        if let servings = recipe.servings {
+            meta.append("Serves \(QuantityMath.formatServings(Double(servings) * scale))")
+        }
+        if let prep = recipe.prepMinutes { meta.append("Prep \(prep) min") }
+        if let cook = recipe.cookMinutes { meta.append("Cook \(cook) min") }
+        if !meta.isEmpty {
+            lines.append("")
+            lines.append(meta.joined(separator: " · "))
+        }
+
+        let ingredients = recipe.sortedIngredients
+        if !ingredients.isEmpty {
+            lines.append("")
+            lines.append(scale == 1 ? "Ingredients:" : "Ingredients (scaled \(scaleLabel(scale))):")
+            lines.append(contentsOf: ingredients.map { "• \($0.displayText(scaledBy: scale))" })
+        }
+
+        let steps = recipe.sortedSteps
+        if !steps.isEmpty {
+            lines.append("")
+            lines.append("Steps:")
+            lines.append(contentsOf: steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" })
+        }
+
+        if let source = recipe.sourceURLString, !source.isEmpty {
+            lines.append("")
+            lines.append("Source: \(source)")
+        }
+        lines.append("")
+        lines.append("Shared from Recippy 🧡")
+        return lines.joined(separator: "\n")
     }
 
     // MARK: - AI actions

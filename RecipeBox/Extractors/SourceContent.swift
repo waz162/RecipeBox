@@ -37,6 +37,9 @@ enum SourceDetector {
         if host.contains("tiktok.com") {
             return .tiktok
         }
+        if host.contains("instagram.com") {
+            return .instagram
+        }
         return .web
     }
 
@@ -52,5 +55,17 @@ enum SourceDetector {
             return url
         }
         return nil
+    }
+
+    /// Canonical form for duplicate comparison: scheme-agnostic, "www."-less
+    /// lowercased host, no trailing slash. `nil` when the string isn't a URL.
+    static func canonicalString(from raw: String?) -> String? {
+        guard let raw, let url = normalizedURL(from: raw) else { return nil }
+        var host = (url.host ?? "").lowercased()
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        var path = url.path
+        if path.hasSuffix("/") { path.removeLast() }
+        let query = url.query.map { "?\($0)" } ?? ""
+        return host + path + query
     }
 }

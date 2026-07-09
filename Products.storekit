@@ -18,7 +18,7 @@
       "internalID" : "1001",
       "localizations" : [
         {
-          "description" : "A small thank-you to keep Recipe Box cooking.",
+          "description" : "A small thank-you to keep Recippy cooking.",
           "displayName" : "Small Tip",
           "locale" : "en_US"
         }

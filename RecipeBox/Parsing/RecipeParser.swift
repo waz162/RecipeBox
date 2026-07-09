@@ -5,23 +5,6 @@ import FoundationModels
 /// into a structured `RecipeDraft`.
 struct RecipeParser {
 
-    enum ParserError: LocalizedError {
-        case modelUnavailable(reason: String)
-        case emptyInput
-        case generationFailed(String)
-
-        var errorDescription: String? {
-            switch self {
-            case .modelUnavailable(let reason):
-                return "On-device AI isn't available: \(reason)"
-            case .emptyInput:
-                return "There wasn't any text to parse."
-            case .generationFailed(let detail):
-                return "The recipe couldn't be parsed: \(detail)"
-            }
-        }
-    }
-
     /// Whether the system language model can be used right now.
     static var availability: SystemLanguageModel.Availability {
         SystemLanguageModel.default.availability
@@ -67,11 +50,11 @@ struct RecipeParser {
     /// Parse extracted content into a draft using the on-device model.
     func parse(content: SourceContent) async throws -> RecipeDraft {
         guard Self.isAvailable else {
-            throw ParserError.modelUnavailable(reason: Self.unavailableReason)
+            throw AIGeneration.AIError.modelUnavailable(reason: Self.unavailableReason)
         }
 
         let trimmed = content.combinedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw ParserError.emptyInput }
+        guard !trimmed.isEmpty else { throw AIGeneration.AIError.emptyInput }
 
         // The on-device model has a small context window shared by the
         // instructions, the injected output schema, AND the generated recipe.
@@ -94,7 +77,7 @@ struct RecipeParser {
                 sourceURLString: content.sourceURLString
             )
         } catch let failure as AIGeneration.Failure {
-            throw ParserError.generationFailed(failure.friendlyMessage)
+            throw AIGeneration.AIError.generationFailed(failure.friendlyMessage)
         }
     }
 

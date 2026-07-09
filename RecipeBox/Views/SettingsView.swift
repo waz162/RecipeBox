@@ -44,6 +44,17 @@ struct SettingsView: View {
             } message: {
                 Text("Your tip means the world and keeps Recippy simmering. Happy cooking! 🍳")
             }
+            .alert(
+                "Tip Didn't Go Through 😔",
+                isPresented: Binding(
+                    get: { tipStore.lastError != nil },
+                    set: { if !$0 { tipStore.lastError = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) { tipStore.lastError = nil }
+            } message: {
+                Text(tipStore.lastError ?? "")
+            }
         }
     }
 
@@ -118,14 +129,41 @@ struct SettingsView: View {
     private var syncSection: some View {
         Section {
             HStack(alignment: .top) {
-                Label("iCloud", systemImage: "icloud")
+                Label("iCloud", systemImage: syncStatusIcon)
                 Spacer()
-                Text("Auto-sync ☁️").foregroundStyle(.secondary)
+                Text(syncStatusLabel).foregroundStyle(.secondary)
             }
         } header: {
             Text("Sync")
         } footer: {
-            Text("Your recipes sync across your devices automatically when you're signed in to iCloud.")
+            Text(syncStatusFooter)
+        }
+    }
+
+    private var syncStatusIcon: String {
+        switch PersistenceController.activeStoreKind {
+        case .cloud: return "icloud"
+        case .localOnly: return "icloud.slash"
+        case .inMemory: return "exclamationmark.icloud"
+        }
+    }
+
+    private var syncStatusLabel: String {
+        switch PersistenceController.activeStoreKind {
+        case .cloud: return "Auto-sync ☁️"
+        case .localOnly: return "On this device only 📱"
+        case .inMemory: return "Not saving ⚠️"
+        }
+    }
+
+    private var syncStatusFooter: String {
+        switch PersistenceController.activeStoreKind {
+        case .cloud:
+            return "Your recipes sync across your devices automatically when you're signed in to iCloud."
+        case .localOnly:
+            return "iCloud isn't available right now, so recipes are stored on this device only. Sign in to iCloud to sync them across devices."
+        case .inMemory:
+            return "Something went wrong opening the recipe database — changes will be lost when you close the app. Try restarting the app."
         }
     }
 

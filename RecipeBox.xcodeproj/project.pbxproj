@@ -6,16 +6,69 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		200000000000000000000CD /* RecipeBoxShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 200000000000000000000C1 /* RecipeBoxShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		200000000000000000000CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 100000000000000000000A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 200000000000000000000C3;
+			remoteInfo = RecipeBoxShare;
+		};
+		200000000000000000000DB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 100000000000000000000A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 100000000000000000000A4;
+			remoteInfo = RecipeBox;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		200000000000000000000CC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				200000000000000000000CD /* RecipeBoxShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		100000000000000000000A5 /* RecipeBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RecipeBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000C1 /* RecipeBoxShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RecipeBoxShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000D1 /* RecipeBoxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RecipeBoxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		100000000000000000000A9 /* RecipeBox */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = RecipeBox; sourceTree = "<group>"; };
+		200000000000000000000C2 /* RecipeBoxShare */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = RecipeBoxShare; sourceTree = "<group>"; };
+		200000000000000000000D2 /* RecipeBoxTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = RecipeBoxTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		100000000000000000000A7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200000000000000000000C5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200000000000000000000D5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -29,6 +82,8 @@
 			isa = PBXGroup;
 			children = (
 				100000000000000000000A9 /* RecipeBox */,
+				200000000000000000000C2 /* RecipeBoxShare */,
+				200000000000000000000D2 /* RecipeBoxTests */,
 				100000000000000000000A3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -37,6 +92,8 @@
 			isa = PBXGroup;
 			children = (
 				100000000000000000000A5 /* RecipeBox.app */,
+				200000000000000000000C1 /* RecipeBoxShare.appex */,
+				200000000000000000000D1 /* RecipeBoxTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -51,10 +108,12 @@
 				100000000000000000000A6 /* Sources */,
 				100000000000000000000A7 /* Frameworks */,
 				100000000000000000000A8 /* Resources */,
+				200000000000000000000CC /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				200000000000000000000CA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				100000000000000000000A9 /* RecipeBox */,
@@ -64,7 +123,61 @@
 			productReference = 100000000000000000000A5 /* RecipeBox.app */;
 			productType = "com.apple.product-type.application";
 		};
+		200000000000000000000C3 /* RecipeBoxShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 200000000000000000000C7 /* Build configuration list for PBXNativeTarget "RecipeBoxShare" */;
+			buildPhases = (
+				200000000000000000000C4 /* Sources */,
+				200000000000000000000C5 /* Frameworks */,
+				200000000000000000000C6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				200000000000000000000C2 /* RecipeBoxShare */,
+			);
+			name = RecipeBoxShare;
+			productName = RecipeBoxShare;
+			productReference = 200000000000000000000C1 /* RecipeBoxShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		200000000000000000000D3 /* RecipeBoxTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 200000000000000000000D7 /* Build configuration list for PBXNativeTarget "RecipeBoxTests" */;
+			buildPhases = (
+				200000000000000000000D4 /* Sources */,
+				200000000000000000000D5 /* Frameworks */,
+				200000000000000000000D6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				200000000000000000000DA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				200000000000000000000D2 /* RecipeBoxTests */,
+			);
+			name = RecipeBoxTests;
+			productName = RecipeBoxTests;
+			productReference = 200000000000000000000D1 /* RecipeBoxTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXTargetDependency section */
+		200000000000000000000CA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 200000000000000000000C3 /* RecipeBoxShare */;
+			targetProxy = 200000000000000000000CB /* PBXContainerItemProxy */;
+		};
+		200000000000000000000DA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 100000000000000000000A4 /* RecipeBox */;
+			targetProxy = 200000000000000000000DB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		100000000000000000000A1 /* Project object */ = {
@@ -94,6 +207,8 @@
 			projectRoot = "";
 			targets = (
 				100000000000000000000A4 /* RecipeBox */,
+				200000000000000000000C3 /* RecipeBoxShare */,
+				200000000000000000000D3 /* RecipeBoxTests */,
 			);
 		};
 /* End PBXProject section */
@@ -106,10 +221,38 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		200000000000000000000C6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200000000000000000000D6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		100000000000000000000A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200000000000000000000C4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200000000000000000000D4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -248,6 +391,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Recippy;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -277,6 +421,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Recippy;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -293,6 +438,88 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		200000000000000000000C8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeBoxShare/RecipeBoxShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ShareExtension-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Recippy;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipebox.app.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		200000000000000000000C9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RecipeBoxShare/RecipeBoxShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ShareExtension-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Recippy;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipebox.app.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		200000000000000000000D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipebox.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RecipeBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RecipeBox";
+			};
+			name = Debug;
+		};
+		200000000000000000000D9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.recipebox.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RecipeBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RecipeBox";
 			};
 			name = Release;
 		};
@@ -313,6 +540,24 @@
 			buildConfigurations = (
 				100000000000000000000B4 /* Debug */,
 				100000000000000000000B5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		200000000000000000000C7 /* Build configuration list for PBXNativeTarget "RecipeBoxShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				200000000000000000000C8 /* Debug */,
+				200000000000000000000C9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		200000000000000000000D7 /* Build configuration list for PBXNativeTarget "RecipeBoxTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				200000000000000000000D8 /* Debug */,
+				200000000000000000000D9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
